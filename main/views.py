@@ -2,6 +2,9 @@ from pyexpat.errors import messages
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout
 
+from users.forms import CompanySignUpForm, CustomerSignUpForm
+
+
 
 
 def home(request):
@@ -22,3 +25,25 @@ def login(request):
         else:
             messages.error(request, "Invalid username or password.")
     return render(request, "main/login.html")
+
+def signup_customer(request):
+    if request.method == 'POST':
+        form = CustomerSignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('main:home')
+    else:
+        form = CustomerSignUpForm()
+    return render(request, 'main/signup_customer.html', {'form': form})
+
+def signup_company(request):
+    if request.method == 'POST':
+        form = CompanySignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('main:home')
+    else:
+        form = CompanySignUpForm()
+    return render(request, 'main/signup_company.html', {'form': form})
