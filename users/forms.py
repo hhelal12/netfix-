@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 from .models import User, Customer, Company
+from django.contrib.auth import authenticate
+# users/forms.py
 
 class DateInput(forms.DateInput):
     input_type = 'date'
@@ -9,11 +11,11 @@ class DateInput(forms.DateInput):
 class CustomerSignUpForm(UserCreationForm):
     email = forms.EmailField(required=True)
     username = forms.CharField(required=True)
-    date_of_birth = forms.DateField(widget=DateInput)
+    birth = forms.DateField(widget=DateInput)
 
     class Meta:
-        model = Customer
-        fields = ('email', 'username', 'date_of_birth', 'password1', 'password2')
+        model = User
+        fields = ('email', 'username', 'birth', 'password1', 'password2')
 
     def clean_email(self):
         email = self.cleaned_data['email']
@@ -26,15 +28,39 @@ class CustomerSignUpForm(UserCreationForm):
         if User.objects.filter(username=username).exists():
             raise ValidationError("This username is already taken.")
         return username
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_customer = True
+        if commit:
+            user.save()
+            Customer.objects.create(user=user, birth=self.cleaned_data['birth'])
+        return user
 
 class CompanySignUpForm(UserCreationForm):
     email = forms.EmailField(required=True)
     username = forms.CharField(required=True)
-    field_of_work = forms.CharField(required=True)
+    password1 = forms.CharField(label='Password', widget=forms.PasswordInput)
+    password2 = forms.CharField(label='Confirm Password', widget=forms.PasswordInput)
+    field_choices = [
+        ('Air Conditioner', 'Air Conditioner'),
+        ('All in One', 'All in One'),
+        ('Carpentry', 'Carpentry'),
+        ('Electricity', 'Electricity'),
+        ('Gardening', 'Gardening'),
+        ('Home Machines', 'Home Machines'),
+        ('House Keeping', 'House Keeping'),
+        ('Interior Design', 'Interior Design'),
+        ('Locks', 'Locks'),
+        ('Painting', 'Painting'),
+        ('Plumbing', 'Plumbing'),
+        ('Water Heaters', 'Water Heaters'),
+    ]
+    field = forms.ChoiceField(choices=field_choices, required=True)
 
     class Meta:
-        model = Company
-        fields = ('email', 'username', 'field_of_work', 'password1', 'password2')
+        model = User
+        fields = ('email', 'username', 'password1', 'password2', 'field')
 
     def clean_email(self):
         email = self.cleaned_data['email']
@@ -48,6 +74,14 @@ class CompanySignUpForm(UserCreationForm):
             raise ValidationError("This username is already taken.")
         return username
 
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_company = True
+        if commit:
+            user.save()
+            Company.objects.create(user=user, field=self.cleaned_data['field'])
+        return user
+    
 class UserLoginForm(forms.Form):
     email = forms.EmailField(widget=forms.TextInput(attrs={'placeholder': 'Enter Email'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'placeholder': 'Enter Password'}))

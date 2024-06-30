@@ -1,3 +1,4 @@
+<!-- main/templates/main/navbar.html -->
 <nav class="navbar">
     <ul>
         <li><a href="/">Home</a></li>
@@ -22,7 +23,7 @@
             <li><a href="{% url 'main:logout' %}">Logout</a></li>
         {% else %}
             <li><a href="{% url 'main:login' %}">Login</a></li>
-            <li><a href="{% url 'main:signup_choice.html' %}">Sing-up</a></li>
+            <li><a href="{% url 'main:signup_choice' %}">Sign-up</a></li> 
         {% endif %}
     </ul>
 </nav>

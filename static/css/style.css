@@ -279,15 +279,19 @@ pre {
 }
 
 .label_images {
-  display: block;
+  display: grid;
 }
 
 /* ============================================================================================== */
 
 /* =========================================== Forms ============================================ */
 
-form label {
-  display: none;
+.form label {
+  display:block;
+}
+
+.labels {
+  display:block;
 }
 
 form {
