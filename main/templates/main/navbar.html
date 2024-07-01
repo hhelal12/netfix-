@@ -19,11 +19,15 @@
             </ul>
         </li>
         {% if user.is_authenticated %}
-            <li><a href="/users/{{ request.user.username }}">Profile</a></li>
+            {% if user.is_company %}
+                <li><a href="/company/{{ request.user.username }}">Company Profile</a></li>
+            {% else %}
+                <li><a href="/customer/{{ request.user.username }}">Customer Profile</a></li>
+            {% endif %}
             <li><a href="{% url 'main:logout' %}">Logout</a></li>
         {% else %}
             <li><a href="{% url 'main:login' %}">Login</a></li>
-            <li><a href="{% url 'main:signup_choice' %}">Sign-up</a></li> 
+            <li><a href="{% url 'main:signup_choice' %}">Sign-up</a></li>
         {% endif %}
     </ul>
 </nav>

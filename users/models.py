@@ -1,5 +1,3 @@
-# users/models.py
-
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -8,9 +6,6 @@ class User(AbstractUser):
     is_company = models.BooleanField(default=False)
     is_customer = models.BooleanField(default=False)
     email = models.EmailField(unique=True)
-
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username']
 
     def __str__(self):
         return self.email
@@ -24,7 +19,7 @@ class Customer(models.Model):
         return self.user.username
 
 class Company(models.Model):
-    id = models.BigAutoField(primary_key=True, default=1)  # Add a default value
+    id = models.BigAutoField(primary_key=True)
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     field = models.CharField(max_length=70, choices=(
         ('Air Conditioner', 'Air Conditioner'),

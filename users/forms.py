@@ -83,17 +83,17 @@ class CompanySignUpForm(UserCreationForm):
         return user
     
 class UserLoginForm(forms.Form):
-    email = forms.EmailField(widget=forms.TextInput(attrs={'placeholder': 'Enter Email'}))
+    username = forms.CharField(widget=forms.TextInput(attrs={'placeholder': 'Enter Username'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'placeholder': 'Enter Password'}))
 
     def clean(self):
         cleaned_data = super().clean()
-        email = cleaned_data.get('email')
+        username = cleaned_data.get('username')
         password = cleaned_data.get('password')
 
-        if email and password:
-            user = authenticate(email=email, password=password)
+        if username and password:
+            user = authenticate(username=username, password=password)
             if not user:
-                raise forms.ValidationError("Invalid email or password.")
+                raise forms.ValidationError("Invalid username or password.")
         
         return cleaned_data
