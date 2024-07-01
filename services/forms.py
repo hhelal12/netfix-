@@ -21,4 +21,11 @@ class CreateNewService(forms.Form):
 
 
 class RequestServiceForm(forms.Form):
-    pass
+    hours = forms.IntegerField(min_value=1, label='Hours Needed')
+    address = forms.CharField(max_length=100, label='Address')
+
+    def __init__(self, *args, **kwargs):
+        super(RequestServiceForm, self).__init__(*args, **kwargs)
+        
+        self.fields['hours'].widget.attrs['placeholder'] = 'Enter Hours'
+        self.fields['address'].widget.attrs['placeholder'] = 'Enter Address'

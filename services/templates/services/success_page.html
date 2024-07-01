@@ -1,0 +1,25 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<h2>Success</h2>
+<p>Your service request has been submitted successfully!</p>
+
+<h2>Your Previous Requests</h2>
+{% if previous_requests %}
+    <ul>
+        {% for request in previous_requests %}
+            <li>
+                <strong>{{ request.service.name }}</strong> - {{ request.service.field }}<br>
+                Requested at: {{ request.requested_at }}<br>
+                Hours needed: {{ request.hours }}<br>
+                Address: {{ request.address }}<br>
+                Total Cost: ${{ request.total_cost }}<br>
+                Provided by: <a href="{% url 'index' request.service.company.id %}">{{ request.service.company.user.username }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>You have no previous service requests.</p>
+{% endif %}
+
+<a href="{% url 'services_list' %}">Back to Services List</a>
+{% endblock %}
