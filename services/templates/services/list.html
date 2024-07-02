@@ -1,18 +1,31 @@
 {% extends 'main/base.html' %}
+
 {% block title %}
     Services List
 {% endblock %}
+
 {% block content %}
     <p class="title">Services</p>
     {% if user.is_company %}
-        <a class="create_service" href="/services/create"> Create Service</a>
+        <a class="create_service" href="{% url 'services_create' %}"> Create Service</a>
     {% endif %}
+    <h2>Most Requested Services</h2>
     <div class='services_list'>
         {% if services %}
-            {% for service in services.all %}
-            {% endfor %}
+            <ul>
+                {% for service in services %}
+                    <li>
+                        <h3>{{ service.name }}</h3>
+                        <p>Description: {{ service.description }}</p>
+                        <p>Price per Hour: ${{ service.price_hour }}</p>
+                        <p>Field: {{ service.get_field_display }}</p>
+                        <p>Number of Requests: {{ service.servicerequest_set.count }}</p>
+                        <!-- Add more details as needed -->
+                    </li>
+                {% endfor %}
+            </ul>
         {% else %}
-            <h2>Sorry No services available yet</h2>
+            <h2>Sorry, no services available yet.</h2>
         {% endif %}
-     </div>
+    </div>
 {% endblock %}

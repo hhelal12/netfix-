@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from .models import Service, ServiceRequest
 from .forms import CreateNewService, RequestServiceForm
 from users.models import Company, Customer
+from django.core.exceptions import PermissionDenied
+
 
 SERVICE_CHOICES = [
     ('Air Conditioner', 'Air Conditioner'),
@@ -27,31 +29,27 @@ def index(request, id):
     service = Service.objects.get(id=id)
     return render(request, 'services/single_service.html', {'service': service})
 
+@login_required
 def create(request):
+    company = request.user.company
+    
     if request.method == 'POST':
-        form = CreateNewService(request.POST, choices=SERVICE_CHOICES)
+        form = CreateNewService(request.POST, company=company)
         if form.is_valid():
-            name = form.cleaned_data['name']
-            description = form.cleaned_data['description']
-            price_hour = form.cleaned_data['price_hour']
-            field = form.cleaned_data['field']
-
-            # Retrieve the company associated with the current user
-            company = request.user.company
-
-            # Save the service to the database with the associated company
-            service = Service.objects.create(
-                company=company,
-                name=name,
-                description=description,
-                price_hour=price_hour,
-                field=field,
-            )
-            return redirect('services_list')  # Redirect to service list after creation
+            service = form.save(commit=False)
+            
+            # Check if the company is "All in One" or matches the service field
+            if company.field == 'All in One' or service.field == company.field:
+                service.company = company
+                service.save()
+                return redirect('services_list')
+            else:
+                raise PermissionDenied("You are not authorized to create services in this field.")
     else:
-        form = CreateNewService(choices=SERVICE_CHOICES)
+        form = CreateNewService(company=company)
     
     return render(request, 'services/create.html', {'form': form})
+
 
 def service_field(request, field):
     # search for the service present in the url
