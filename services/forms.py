@@ -17,14 +17,13 @@ class CreateNewService(forms.ModelForm):
                 self.fields['field'].choices = [(company.field, company.field)]
             else:
                 # Allow all fields for "All in One" companies
-                self.fields['field'].choices = Service.FIELD_CHOICES
-                # Optional: Remove the initial empty choice if not desired
-                # del self.fields['field'].choices[0]
-        
+                self.fields['field'].choices = Service.choices  # Use Service.choices here
+
         self.fields['name'].widget.attrs['placeholder'] = 'Enter Service Name'
         self.fields['description'].widget.attrs['placeholder'] = 'Enter Description'
         self.fields['price_hour'].widget.attrs['placeholder'] = 'Enter Price per Hour'
         self.fields['name'].widget.attrs['autocomplete'] = 'off'
+
 
 
 class RequestServiceForm(forms.Form):
