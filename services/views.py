@@ -4,6 +4,7 @@ from .models import Service, ServiceRequest
 from .forms import CreateNewService, RequestServiceForm
 from users.models import Company, Customer
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count
 
 
 SERVICE_CHOICES = [
@@ -21,10 +22,12 @@ SERVICE_CHOICES = [
     ('Water Heaters', 'Water Heaters'),
 ]
 
-def service_list(request):
-    services = Service.objects.all().order_by("-date")
-    return render(request, 'services/list.html', {'services': services})
 
+
+def service_list(request):
+    # Get the top 3 most requested services
+    services = Service.objects.annotate(num_requests=Count('servicerequest')).order_by('-num_requests')[:3]
+    return render(request, 'services/list.html', {'services': services})
 def index(request, id):
     service = Service.objects.get(id=id)
     return render(request, 'services/single_service.html', {'service': service})
@@ -83,7 +86,6 @@ def request_service(request, id):
 
 
 
-@login_required
 def success(request):
-    previous = ServiceRequest.objects.filter(customer=request.user.customer)
+    previous = ServiceRequest.objects.filter(customer=request.user.customer).order_by('-request_date')[:3]
     return render(request, 'services/success_page.html', {'previous': previous})
