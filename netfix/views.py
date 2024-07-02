@@ -1,7 +1,6 @@
-from django.shortcuts import render
-
-from users.models import User, Company
-from services.models import Service
+from django.shortcuts import render, get_object_or_404
+from users.models import User, Company, Customer
+from services.models import Service, ServiceRequest
 
 
 def home(request):
@@ -9,9 +8,10 @@ def home(request):
 
 
 def customer_profile(request, name):
-    # fetches the customer user and all of the services available by it
-    user = User.objects.get(username=name)
-    pass
+    customer = get_object_or_404(Customer, user__username=name)
+    services_requested = ServiceRequest.objects.filter(customer=customer)
+
+    return render(request, 'users/profile.html', {'user': customer.user, 'sh': services_requested})
     
     
 
