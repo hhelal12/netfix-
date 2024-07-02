@@ -1,11 +1,34 @@
-{% extends 'main/base.html' %} 
-    {% block title %}
-        NetFix
-    {% endblock %}
+{% extends 'main/base.html' %}
+
+{% block title %}
+    NetFix
+{% endblock %}
 
 {% block content %}
     <div style="margin-top: 50px;">
         <p class="site_title">NetFix</p>
         <img class="home_logo" src="static/css/logo.png" alt="logo">
+    </div>
+
+    <div>
+        <h2>Most Requested Services</h2>
+        <div class='services_list'>
+            {% if services %}
+                <ul>
+                    {% for service in services %}
+                        <li>
+                            <h3>{{ service.name }}</h3>
+                            <p>Description: {{ service.description }}</p>
+                            <p>Price per Hour: ${{ service.price_hour }}</p>
+                            <p>Field: {{ service.get_field_display }}</p>
+                            <p>Number of Requests: {{ service.num_requests }}</p>
+                            <!-- Add more details as needed -->
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <h3>No most requested services available.</h3>
+            {% endif %}
+        </div>
     </div>
 {% endblock %}

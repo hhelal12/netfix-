@@ -3,9 +3,12 @@ from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout
 from django.contrib import messages
 from users.forms import CompanySignUpForm, CustomerSignUpForm
+from services.models import Service  # Import Service model from services app
+from django.db.models import Count
 
 def home(request):
-    return render(request, "main/home.html", {})
+    services = Service.objects.annotate(num_requests=Count('servicerequest')).order_by('-num_requests')[:3]
+    return render(request, "main/home.html", {'services': services})
 
 def logout(request):
     django_logout(request)
