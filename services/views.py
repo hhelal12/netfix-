@@ -83,7 +83,12 @@ def request_service(request, id):
     return render(request, 'services/request_service.html', {'form': form, 'service': service})
 
 
-
+@login_required
 def success(request):
     previous = ServiceRequest.objects.filter(customer=request.user.customer).order_by('-request_date')[:3]
+
+    # Calculate total cost for each service request
+    for service_request in previous:
+        service_request.total_cost = service_request.service.price_hour * service_request.service_time
+
     return render(request, 'services/success_page.html', {'previous': previous})

@@ -11,7 +11,8 @@
         Requested Date: {{ service_request.request_date }}<br>
         Company: {{ service_request.service.company.user.username }}<br>
         Address: {{ service_request.address }}<br>
-        Service Time: {{ service_request.service_time }} hours
+        Service Time: {{ service_request.service_time }} hours<br>
+        Total Cost: €{{ service_request.total_cost|floatformat:"2" }}<br>
       </li>
     {% endfor %}
   </ul>
