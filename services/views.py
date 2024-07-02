@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Service
+from .models import Service, ServiceRequest
 from .forms import CreateNewService, RequestServiceForm
 from users.models import Company, Customer
 
@@ -67,13 +67,25 @@ def request_service(request, id):
         if form.is_valid():
             hours = form.cleaned_data['hours']
             address = form.cleaned_data['address']
+            customer = request.user.customer
+
+            # Create and save the service request
+            service_request = ServiceRequest.objects.create(
+                customer=customer,
+                service=service,
+                address=address,
+                service_time=hours
+            )
+            print(service_request)  # Debugging output
             return redirect('succes')
     else:
         form = RequestServiceForm()
-    
+
     return render(request, 'services/request_service.html', {'form': form, 'service': service})
 
 
 
-def succes(request):
-    return render(request, 'services/success_page.html', {})
+@login_required
+def success(request):
+    previous = ServiceRequest.objects.filter(customer=request.user.customer)
+    return render(request, 'services/success_page.html', {'previous': previous})

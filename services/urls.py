@@ -7,5 +7,5 @@ urlpatterns = [
     path('<int:id>/', v.index, name='index'),  # Add a trailing slash for consistency
     path('<int:id>/request_service/', v.request_service, name='request_service'),
     path('<slug:field>/', v.service_field, name='services_field'),
-    path('succes', v.succes, name='succes'),
+    path('succes', v.success, name='succes'),
 ]
